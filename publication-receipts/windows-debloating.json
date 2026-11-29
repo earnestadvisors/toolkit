@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "windows-debloating",
+  "version": "0.3.0",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "toolkits/windows/debloating/02-Remove-DellSoftware.ps1",
+      "sha256": "c80724f6c2375672c4e09603dd9b47183e841196bee66db33228ecad3e65c20c"
+    },
+    {
+      "path": "toolkits/windows/debloating/03-Remove-OemMicrosoft365.ps1",
+      "sha256": "e62b0cf16e9f9119605e7e6701571f4c41341e2dbfbfa3e99d1e6a76f603501d"
+    },
+    {
+      "path": "toolkits/windows/debloating/04-Remove-OemOneNote.ps1",
+      "sha256": "d5d48d622a630333b157d3d54eabae70de03e3fdbc825ca92682c5bb0c167d2e"
+    },
+    {
+      "path": "toolkits/windows/debloating/README.md",
+      "sha256": "32e320c118b7fd256ec9795b54271562bb18cf52fff102741ef2324dec4ad482"
+    },
+    {
+      "path": "toolkits/windows/debloating/docs/00-Toolkit-Specification.md",
+      "sha256": "27da4f2628259b65b29558ca381ca01e8aac1d2d429db323362d934014d8d7c6"
+    },
+    {
+      "path": "tests/Test-DellSoftwareCleanup.ps1",
+      "sha256": "eb2b7a8326e78d4e69e69b1bee408a2f677347876e4d385c3e7ddd48778037be"
+    },
+    {
+      "path": "tests/Test-OemMicrosoft365Cleanup.ps1",
+      "sha256": "0299cdb3afc7a1388e04ddb3dc7b4726c346a0f867eea9e226eac8abc9aeb2f5"
+    },
+    {
+      "path": "tests/Test-OemOneNoteCleanup.ps1",
+      "sha256": "3f3f5c622f11135814d508612de60ee9ef86d66096323b19c76a171147620752"
+    }
+  ]
+}
