@@ -1,18 +1,89 @@
 # Windows Debloating Toolkit
 
-Version 0.3.0. Independent, self-contained scripts for removing unwanted OEM
+Version 0.3.1. Independent, self-contained scripts for removing unwanted OEM
 software. Only the selected `.ps1` is needed on a target device.
+
+In the public repository, scripts and their documentation are under
+`windows/debloating/`. Starting with v0.3.1, the redundant `toolkits/` prefix is
+removed; earlier release tags retain their original paths. Update saved download
+URLs or checkout paths when moving from an earlier release.
 
 ## Available scripts
 
-- `02-Remove-DellSoftware.ps1`: broad Dell application cleanup, preserving Dell
+- [02-Remove-DellSoftware.ps1](02-Remove-DellSoftware.ps1): broad Dell application cleanup, preserving Dell
   Command Update **5.5 and newer**, unknown DCU versions, **Core Services and
   Optimizer at every version**, and audio/firmware exclusions. Older DCU
   installations are eligible for removal independently.
-- `03-Remove-OemMicrosoft365.ps1`: OEM Microsoft 365 cleanup using the narrow
+- [03-Remove-OemMicrosoft365.ps1](03-Remove-OemMicrosoft365.ps1): OEM Microsoft 365 cleanup using the narrow
   `*Microsoft 365 - *` filter; excludes Apps for Enterprise and Apps for Business.
-- `04-Remove-OemOneNote.ps1`: separate OneNote cleanup using the exact
+- [04-Remove-OemOneNote.ps1](04-Remove-OemOneNote.ps1): separate OneNote cleanup using the exact
   `*Microsoft OneNote - *` filter, with the same single-match correction.
+
+## Dell usage
+
+Use elevated **64-bit Windows PowerShell 5.1** on a Dell Windows computer. The
+script uses built-in Appx/DISM modules and registry APIs; no downloads or setup
+script are required. PowerShell 7 is not a supported deployment host.
+
+```powershell
+# Inventory and removal plan; no uninstall operations.
+.\02-Remove-DellSoftware.ps1
+
+# Preview the execution path.
+.\02-Remove-DellSoftware.ps1 -Mode Remove -WhatIf
+
+# Execute with per-item confirmation.
+.\02-Remove-DellSoftware.ps1 -Mode Remove
+
+# Unattended execution with failure signaling and a new JSON evidence file.
+.\02-Remove-DellSoftware.ps1 -Mode Remove -Confirm:$false -FailOnError `
+    -ReportPath 'C:\ProgramData\DellCleanup-results.json'
+
+# Optional additional exclusions and an alternate DCU threshold.
+.\02-Remove-DellSoftware.ps1 -ExcludeName 'Dell Display Manager*' `
+    -MinimumDcuVersionToKeep '5.5'
+```
+
+`Mode` is Audit by default. `MinimumDcuVersionToKeep` is a numeric version,
+defaulting to 5.5 (equivalent to 5.5.0.0). `ExcludeName` adds wildcard exclusions;
+it cannot override the built-in preservation rules. `ReportPath` is optional,
+must name a new file in an existing directory, and writes JSON even in preview.
+`FailOnError` throws after reporting failed, unsupported or busy removals. Fatal
+prerequisite/inventory failures always throw. The script does not call `exit`.
+
+## Dell results and operational limits
+
+Output objects distinguish Planned, Preserved, Skipped, AlreadyAbsent, Removed,
+PendingReboot, Unsupported, Busy and Failed. Removed means the specific source
+identity is absent after execution. RebootRequired is separate from Status.
+Reboot manually when required and rerun Audit after restarting.
+
+The broad policy includes Dell power/display/peripheral and recovery utilities.
+It does not remove drivers from the driver store or delete recovery partitions.
+MSI product codes come from inventory. EXEs require a registered, unambiguous
+quiet uninstall command, with one explicit MyDell 3.x exception below;
+unsupported EXEs remain and are reported. Vendor quiet
+commands can have their own restart behavior. Per-user desktop installs are not
+inventoried; Appx removals cover existing users and provisioned future-user apps.
+
+DCU is not upgraded or installed. Missing/unparseable DCU versions are preserved.
+Core Services, its named TechHub/Client Device Manager infrastructure, and
+Optimizer (including Core, Service, Precision and Appx variants) are preserved
+without version checks, even when no DCU installation is present.
+Known Dell Client Management Service entries are retained alongside preserved
+DCU. Pilot validation must still verify DCU functionality and vendor dependencies.
+Reinstall vendor packages if rollback is needed; there is no automatic rollback.
+
+**Recovery policy remains under review:** the current broad selector still targets
+SupportAssist OS Recovery, Remediation and recovery plugins. Removing just the
+Windows SupportAssist app is different from removing that entire set. F12
+recovery/BIOSConnect is a separate layer, but this script has not been validated
+to preserve every recovery function. See the specification's recovery discussion.
+
+Reports can contain machine-specific installed-software evidence. Store privately,
+outside source control. With `powershell.exe -File`, a terminating error normally
+produces a nonzero process exit; callers invoking the script in-session should
+catch errors and inspect the result objects and reboot flags.
 
 ## OEM Microsoft 365 usage
 
@@ -142,72 +213,6 @@ requests silent operation, but actual uninstaller behavior, open-app handling
 and shared Office components have not been validated under Intune. No forced app
 closure is added. Console output is diagnostic logging, not a user prompt.
 
-## Dell usage
-
-Use elevated **64-bit Windows PowerShell 5.1** on a Dell Windows computer. The
-script uses built-in Appx/DISM modules and registry APIs; no downloads or setup
-script are required. PowerShell 7 is not a supported deployment host.
-
-```powershell
-# Inventory and removal plan; no uninstall operations.
-.\02-Remove-DellSoftware.ps1
-
-# Preview the execution path.
-.\02-Remove-DellSoftware.ps1 -Mode Remove -WhatIf
-
-# Execute with per-item confirmation.
-.\02-Remove-DellSoftware.ps1 -Mode Remove
-
-# Unattended execution with failure signaling and a new JSON evidence file.
-.\02-Remove-DellSoftware.ps1 -Mode Remove -Confirm:$false -FailOnError `
-    -ReportPath 'C:\ProgramData\DellCleanup-results.json'
-
-# Optional additional exclusions and an alternate DCU threshold.
-.\02-Remove-DellSoftware.ps1 -ExcludeName 'Dell Display Manager*' `
-    -MinimumDcuVersionToKeep '5.5'
-```
-
-`Mode` is Audit by default. `MinimumDcuVersionToKeep` is a numeric version,
-defaulting to 5.5 (equivalent to 5.5.0.0). `ExcludeName` adds wildcard exclusions;
-it cannot override the built-in preservation rules. `ReportPath` is optional,
-must name a new file in an existing directory, and writes JSON even in preview.
-`FailOnError` throws after reporting failed, unsupported or busy removals. Fatal
-prerequisite/inventory failures always throw. The script does not call `exit`.
-
-## Dell results and operational limits
-
-Output objects distinguish Planned, Preserved, Skipped, AlreadyAbsent, Removed,
-PendingReboot, Unsupported, Busy and Failed. Removed means the specific source
-identity is absent after execution. RebootRequired is separate from Status.
-Reboot manually when required and rerun Audit after restarting.
-
-The broad policy includes Dell power/display/peripheral and recovery utilities.
-It does not remove drivers from the driver store or delete recovery partitions.
-MSI product codes come from inventory. EXEs require a registered, unambiguous
-quiet uninstall command, with one explicit MyDell 3.x exception below;
-unsupported EXEs remain and are reported. Vendor quiet
-commands can have their own restart behavior. Per-user desktop installs are not
-inventoried; Appx removals cover existing users and provisioned future-user apps.
-
-DCU is not upgraded or installed. Missing/unparseable DCU versions are preserved.
-Core Services, its named TechHub/Client Device Manager infrastructure, and
-Optimizer (including Core, Service, Precision and Appx variants) are preserved
-without version checks, even when no DCU installation is present.
-Known Dell Client Management Service entries are retained alongside preserved
-DCU. Pilot validation must still verify DCU functionality and vendor dependencies.
-Reinstall vendor packages if rollback is needed; there is no automatic rollback.
-
-**Recovery policy remains under review:** the current broad selector still targets
-SupportAssist OS Recovery, Remediation and recovery plugins. Removing just the
-Windows SupportAssist app is different from removing that entire set. F12
-recovery/BIOSConnect is a separate layer, but this script has not been validated
-to preserve every recovery function. See the specification's recovery discussion.
-
-Reports can contain machine-specific installed-software evidence. Store privately,
-outside source control. With `powershell.exe -File`, a terminating error normally
-produces a nonzero process exit; callers invoking the script in-session should
-catch errors and inspect the result objects and reboot flags.
-
 ## Specification, provenance and validation
 
 See [the canonical specification](docs/00-Toolkit-Specification.md) for policy,
@@ -241,6 +246,9 @@ removal with the desired audio/network features and retained Dell apps in mind.
 
 ## Changes
 
+- 0.3.1: flatten the public layout to `windows/debloating/`; order usage sections
+  as Dell, Office, then OneNote; update links, publication mappings and test paths.
+  Cleanup script behavior is unchanged.
 - 0.3.0: add separate OEM OneNote cleanup with the single-match fix; document
   silent Intune Platform/Win32 deployment and test both scripts' Platform
   configuration with no parameters and with WhatIf.
