@@ -15,6 +15,11 @@ Built-in prerequisites are checked in the operational script. This intentionally
 adapts the repository's full toolkit scaffolding to small standalone operations.
 Documentation and repository regression tests are not deployment dependencies.
 
+Public distribution v0.3.1 places these files under `windows/debloating/`, with
+shared regressions in root `tests/`. The public README follows script order:
+Dell (02), Office (03), OneNote (04), then shared deployment and validation.
+Earlier tagged releases retain their original directory layout.
+
 ## OEM Microsoft 365 policy
 
 `03-Remove-OemMicrosoft365.ps1` adapts Nathan Earnest's snippet supplied on

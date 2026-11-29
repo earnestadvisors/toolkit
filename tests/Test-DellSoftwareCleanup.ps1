@@ -9,7 +9,11 @@ param([string]$RepositoryRoot)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 if (-not $RepositoryRoot) { $RepositoryRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path) }
-$path = Join-Path $RepositoryRoot 'toolkits\windows\debloating\02-Remove-DellSoftware.ps1'
+# Public distributions start at windows/; the development source uses toolkits/.
+$path = Join-Path $RepositoryRoot 'windows\debloating\02-Remove-DellSoftware.ps1'
+if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+    $path = Join-Path $RepositoryRoot 'toolkits\windows\debloating\02-Remove-DellSoftware.ps1'
+}
 $tokens = $null
 $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$parseErrors)

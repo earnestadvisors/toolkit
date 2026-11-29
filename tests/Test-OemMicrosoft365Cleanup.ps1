@@ -7,7 +7,11 @@ param()
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$path = Join-Path $root 'toolkits\windows\debloating\03-Remove-OemMicrosoft365.ps1'
+# Public distributions start at windows/; the development source uses toolkits/.
+$path = Join-Path $root 'windows\debloating\03-Remove-OemMicrosoft365.ps1'
+if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+    $path = Join-Path $root 'toolkits\windows\debloating\03-Remove-OemMicrosoft365.ps1'
+}
 $tokens = $null
 $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$parseErrors)
