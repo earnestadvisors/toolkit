@@ -5,8 +5,9 @@ Microsoft Intune, Microsoft 365, and related administration tasks.
 
 ## Available tools
 
-No tools have been published yet. Reviewed tools will be added with usage
-instructions, prerequisites, version information, and validation notes.
+- [Windows Debloating Toolkit: Dell software cleanup](toolkits/windows/debloating/README.md)
+  (v0.1.2) inventories or removes Dell software on supported Dell Windows PCs.
+  Review the preservation rules and recovery limitations before use.
 
 ## Releases
 

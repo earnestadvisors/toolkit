@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "dell-software-cleanup",
+  "version": "0.1.2",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "toolkits/windows/debloating/02-Remove-DellSoftware.ps1",
+      "sha256": "c80724f6c2375672c4e09603dd9b47183e841196bee66db33228ecad3e65c20c"
+    },
+    {
+      "path": "toolkits/windows/debloating/README.md",
+      "sha256": "609b5b0c62250012bf1f00ebc2b28c14ee2223bbb07cf13fc85b1c9ddd011ffa"
+    },
+    {
+      "path": "toolkits/windows/debloating/docs/00-Toolkit-Specification.md",
+      "sha256": "914d6d51005678fdf7de3c058c78323f60e2a0819a1c30150553a37f522f5c33"
+    },
+    {
+      "path": "tests/Test-DellSoftwareCleanup.ps1",
+      "sha256": "eb2b7a8326e78d4e69e69b1bee408a2f677347876e4d385c3e7ddd48778037be"
+    }
+  ]
+}
