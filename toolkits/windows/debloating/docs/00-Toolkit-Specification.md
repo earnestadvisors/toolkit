@@ -6,14 +6,71 @@ broader live uninstall and recovery validation pending.
 ## Scope and architecture
 
 Provide independent, self-contained cleanup scripts for Windows OEM software.
-The first script handles Dell software. OEM Microsoft Office and OneNote cleanup
-are future sibling scripts, pending review of their original sources.
+The scripts handle Dell software, OEM Microsoft 365 and OEM Microsoft OneNote
+as independent cleanup operations.
 
 Per the owner's direction, each cleanup operation stays in one PowerShell file:
 no shared module, external policy file, or environment initializer is required.
 Built-in prerequisites are checked in the operational script. This intentionally
 adapts the repository's full toolkit scaffolding to small standalone operations.
 Documentation and repository regression tests are not deployment dependencies.
+
+## OEM Microsoft 365 policy
+
+`03-Remove-OemMicrosoft365.ps1` adapts Nathan Earnest's snippet supplied on
+2026-11-28. Preserve its exact case-insensitive `*Microsoft 365 - *` display-name
+filter and HKLM native uninstall-registry scope. This excludes Microsoft 365
+Apps for Enterprise and Apps for Business, including their language variants.
+Do not broaden the selector to `*Microsoft 365*`. This is a name-based selection
+policy, not independent proof of OEM origin.
+
+Materialize matches with `@(...)` and process any positive count, including one.
+Use elevated 64-bit Windows PowerShell 5.1, Audit by default, and explicit
+`-Mode Remove` with ShouldProcess for execution. Preserve the supplied quoted
+executable/registered arguments plus `DisplayLevel=False`; reject malformed
+commands instead of guessing. Run uninstallers serially and wait for completion.
+Missing command metadata, process errors and nonzero exit codes fail the run.
+Do not enumerate the 32-bit registry view, per-user installs, Appx or OneNote.
+
+The Microsoft 365 script returns Name, Status and ExitCode objects. Planned and
+Skipped identify Audit and declined/WhatIf execution; UninstallCompleted means
+the registered process returned zero, not that package absence was verified.
+No reports, automatic reboot, downloads or automatic rollback are implemented.
+Restore software using its installer if needed. The registered uninstaller's
+effects on shared Office components require live validation; the filter only
+controls which entries are selected. The Dell-specific evidence, workflow and
+exit-code contracts below apply to the Dell script.
+
+Acceptance: synthetic whole-script tests cover zero/one/multiple matches,
+Enterprise/Business exclusions, Audit, WhatIf, quoted arguments, malformed or
+missing commands, inventory errors, launch failures and nonzero exit codes.
+Tests must never launch real uninstallers. On 2026-11-29 the owner reported
+testing the Office script and requested publication. Device details and Intune
+execution evidence were not supplied; this does not establish Intune validation.
+
+## OEM OneNote policy and Intune execution
+
+`04-Remove-OemOneNote.ps1` adapts the owner's separate OneNote snippet supplied
+on 2026-11-28. It uses the exact `*Microsoft OneNote - *` display-name filter,
+with the same array/count fix, native HKLM scope, runtime, Audit/Remove interface,
+ShouldProcess boundary, command parser and exit-code contract as script 03.
+It does not select Microsoft 365 suites, Microsoft OneNote 2016, or OneNote Appx
+packages. A matching OneNote name does not prove OEM origin or unused status.
+Selection is independent of license or whether a user actively uses OneNote.
+
+Keep both canonical scripts in Audit by default. Unattended callers explicitly
+pass `-Mode Remove -Confirm:$false` from PowerShell. Intune Platform script
+uploads need a deployment copy with Mode defaulting to Remove and local
+ConfirmPreference set to None; the portal has no script-argument field. This
+must be an explicit deployment configuration, never automatic SYSTEM detection.
+Use SYSTEM and a 64-bit host. Preserve WhatIf in configured deployment copies.
+Document platform timeout, vendor silent-switch limitations, failure signaling
+and sequential Office/OneNote execution. No live Intune deployment is part of
+repository validation.
+
+OneNote regressions cover the same cases as Microsoft 365, including one match
+and exclusion of both suite editions. Test the documented Platform script
+configuration without parameters and with WhatIf in a noninteractive host.
 
 ## Approved Dell policy
 
